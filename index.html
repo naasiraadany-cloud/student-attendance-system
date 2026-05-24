@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Attendance System</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:#eef2f7;
+padding:25px;
+}
+
+.page-header{
+text-align:center;
+margin-bottom:30px;
+}
+
+.page-header h1{
+color:#1565c0;
+}
+
+.section{
+margin-bottom:30px;
+}
+
+.card-form,.box{
+background:white;
+padding:25px;
+border-radius:15px;
+box-shadow:0 5px 15px rgba(0,0,0,.12);
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:15px;
+}
+
+.btn-row{
+display:flex;
+gap:10px;
+}
+
+button{
+padding:12px 20px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+background:#1565c0;
+color:white;
+}
+
+#btn-cancel{
+background:#d63031;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:14px;
+border-bottom:1px solid #ddd;
+text-align:center;
+}
+
+th{
+background:#1565c0;
+color:white;
+}
+
+.delete-btn{
+background:red;
+padding:8px 12px;
+}
+
+.report-box{
+display:flex;
+justify-content:center;
+gap:40px;
+flex-wrap:wrap;
+}
+
+.circle{
+width:190px;
+height:190px;
+border-radius:50%;
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.green-circle{
+background:linear-gradient(#2ecc71,#27ae60);
+}
+
+.red-circle{
+background:linear-gradient(#ff4d4d,#d63031);
+}
+
+.circle h1{
+font-size:55px;
+}
+
+.circle p{
+font-size:18px;
+font-weight:bold;
+}
+
+.empty{
+text-align:center;
+padding:20px;
+color:gray;
+}
+
+</style>
+
+</head>
+<body>
+
+<header class="page-header">
+<h1>Student Attendance System</h1>
+</header>
+
+<section class="section">
+
+<h2>Add Attendance</h2>
+
+<form id="attendance-form" class="card-form">
+
+<input type="text" id="student_id" placeholder="Student ID">
+
+<input type="text" id="student_name"
+placeholder="Full Name">
+
+<input type="text" id="student_class"
+placeholder="Class">
+
+<select id="status">
+
+<option value="">Select Status</option>
+
+<option value="Present">Present</option>
+
+<option value="Absent">Absent</option>
+
+</select>
+
+<input type="date" id="date" readonly>
+
+<div class="btn-row">
+
+<button type="button" id="btn-save">
+Submit
+</button>
+
+<button type="button" id="btn-cancel">
+Cancel
+</button>
+
+</div>
+
+</form>
+
+</section>
+
+<section class="section">
+
+<h2>Attendance Records</h2>
+
+<div class="box">
+
+<table>
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+<th>Name</th>
+<th>Class</th>
+<th>Status</th>
+<th>Date</th>
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody id="records-body"></tbody>
+
+</table>
+
+<p id="no-records" class="empty">
+No records yet.
+</p>
+
+</div>
+
+</section>
+
+<section class="section">
+
+<h2>Today's Attendance Report</h2>
+
+<div class="box">
+
+<div class="report-box">
+
+<div class="circle green-circle">
+
+<h1 id="present-count">0</h1>
+
+<p>Present Students</p>
+
+</div>
+
+<div class="circle red-circle">
+
+<h1 id="absent-count">0</h1>
+
+<p>Absent Students</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<script>
+
+const form=document.getElementById("attendance-form");
+
+const btnSave=document.getElementById("btn-save");
+
+const btnCancel=document.getElementById("btn-cancel");
+
+const studentId=document.getElementById("student_id");
+
+const studentName=document.getElementById("student_name");
+
+const studentClass=document.getElementById("student_class");
+
+const status=document.getElementById("status");
+
+const dateInput=document.getElementById("date");
+
+const tableBody=document.getElementById("records-body");
+
+const noRecords=document.getElementById("no-records");
+
+const presentCount=
+document.getElementById("present-count");
+
+const absentCount=
+document.getElementById("absent-count");
+
+
+const today=
+new Date().toISOString().split("T")[0];
+
+dateInput.value=today;
+
+
+function updateReport(){
+
+let rows=
+tableBody.querySelectorAll("tr");
+
+let present=0;
+
+let absent=0;
+
+rows.forEach(row=>{
+
+let stat=
+row.children[3].textContent.trim();
+
+if(stat==="Present"){
+
+present++;
+
+}
+
+if(stat==="Absent"){
+
+absent++;
+
+}
+
+});
+
+presentCount.textContent=present;
+
+absentCount.textContent=absent;
+
+}
+
+
+
+btnSave.addEventListener("click",function(){
+
+let id=studentId.value.trim();
+
+let name=studentName.value.trim();
+
+let cls=studentClass.value.trim();
+
+let stat=status.value;
+
+let date=dateInput.value;
+
+
+if(id===""||
+
+name===""||
+
+cls===""||
+
+stat===""){
+
+alert("All fields required.");
+
+return;
+
+}
+
+
+if(name.split(" ").length<2){
+
+alert("Full name must contain 2 words.");
+
+return;
+
+}
+
+
+noRecords.style.display="none";
+
+
+let row=document.createElement("tr");
+
+row.innerHTML=`
+
+<td>${id}</td>
+
+<td>${name}</td>
+
+<td>${cls}</td>
+
+<td>${stat}</td>
+
+<td>${date}</td>
+
+<td>
+
+<button class="delete-btn">
+
+Delete
+
+</button>
+
+</td>
+
+`;
+
+tableBody.appendChild(row);
+
+updateReport();
+
+form.reset();
+
+dateInput.value=today;
+
+});
+
+
+tableBody.addEventListener("click",function(e){
+
+if(e.target.classList.contains("delete-btn")){
+
+e.target.closest("tr").remove();
+
+updateReport();
+
+if(tableBody.children.length===0){
+
+noRecords.style.display="block";
+
+}
+
+}
+
+});
+
+
+btnCancel.addEventListener("click",function(){
+
+form.reset();
+
+dateInput.value=today;
+
+});
+
+</script>
+
+</body>
+</html>
